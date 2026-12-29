@@ -258,11 +258,15 @@ document.querySelectorAll(".filter").forEach(btn=>btn.addEventListener("click",(
 
 const music=document.querySelector("#music"), audio=document.querySelector("#ambience"), label=document.querySelector("#music-label"), hint=document.querySelector("#sound-hint");
 audio.volume=.37;
-let firstInteraction=true, musicWanted=false;
-function refresh(){const playing=!audio.paused;music.setAttribute("aria-pressed",String(playing));label.textContent=playing?tr("음악 끄기","Music off"):tr("음악 켜기","Music on");hint.textContent=playing?tr("달빛 아래 명작도서관","A library beneath the moonlight"):tr("음악과 함께 도서관의 밤을 느껴보세요.","Experience the library at night with music.")}
-async function startMusic(){musicWanted=true;try{await audio.play()}catch{musicWanted=false;hint.textContent=tr("음악 켜기 버튼을 눌러주세요.","Select Music on to listen.")}refresh()}
-music.addEventListener("click",async()=>{firstInteraction=false;if(!audio.paused){musicWanted=false;audio.pause()}else await startMusic();refresh()});
-document.addEventListener("click",event=>{if(!firstInteraction||event.target.closest("#music")||event.target.closest(".book"))return;firstInteraction=false;startMusic()});
+let firstInteraction=true, musicWanted=true;
+function refresh(){const playing=!audio.paused;music.setAttribute("aria-pressed",String(playing));label.textContent=playing?tr("음악 끄기","Music off"):tr("음악 켜기","Music on");hint.textContent=playing?tr("달빛 아래 명작도서관","A library beneath the moonlight"):tr("화면을 한 번 누르면 음악이 재생됩니다.","Tap anywhere to start the music.")}
+async function startMusic(isAuto){musicWanted=true;try{await audio.play()}catch{if(!isAuto){musicWanted=false}hint.textContent=tr("화면을 한 번 누르면 음악이 재생됩니다.","Tap anywhere to start the music.")}refresh()}
+music.addEventListener("click",async()=>{firstInteraction=false;if(!audio.paused){musicWanted=false;audio.pause()}else await startMusic(false);refresh()});
+function onFirstGesture(event){if(!firstInteraction||event.target.closest("#music")||event.target.closest(".book"))return;if(!musicWanted||!audio.paused){firstInteraction=false;return}audio.play().then(()=>{firstInteraction=false;refresh()}).catch(()=>{if(event.type==="click")firstInteraction=false})}
+document.addEventListener("click",onFirstGesture);
+document.addEventListener("touchstart",onFirstGesture,{passive:true});
+document.addEventListener("keydown",onFirstGesture);
+startMusic(true);
 audio.addEventListener("play",refresh);audio.addEventListener("pause",refresh);
 document.addEventListener("visibilitychange",()=>{if(document.hidden&&musicWanted)audio.pause();else if(!document.hidden&&musicWanted&&!openingActive)startMusic()});
 const v=document.querySelector("#intro"),motion=document.querySelector("#motion"),poster=document.querySelector("#poster");
