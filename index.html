@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#09221b">
+<title>온라인 명작도서관 — 시간을 넘어, 이야기 속으로.</title>
+<meta name="description" content="달빛 아래 펼쳐지는 세계 문학 명작의 서재.">
+<link rel="stylesheet" href="style.css">
+<script src="translations.js" defer></script>
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#shelf">서재로 바로 이동</a>
+<header class="topbar" id="top">
+  <a class="brand" href="#top" aria-label="온라인 명작도서관 홈"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5c-3.3-2-6.6-2-10-1v15c3.6-1 7-1 10 1 3-2 6.4-2 10-1V4c-3.4-1-6.7-1-10 1Z M12 5v15" stroke="currentColor" stroke-width="1.25" stroke-linejoin="round"/></svg><span>온라인 명작도서관</span></a>
+  <nav aria-label="주 메뉴"><a href="#shelf">명작 서재</a><a href="#about">도서관 소개</a></nav>
+  <button id="music" class="music-control" type="button" aria-pressed="false"><svg id="sound-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4V5Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><path id="waves" d="M15 9a4.2 4.2 0 0 1 0 6m3-9a8.5 8.5 0 0 1 0 12" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/><path id="mute" d="m16 10 5 5m0-5-5 5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span id="music-label">음악 켜기</span></button>
+</header>
+<main>
+<section class="hero" aria-label="온라인 명작도서관 메인 화면">
+  <div class="hero-media">
+    <video id="intro" autoplay muted loop playsinline preload="auto" poster="assets/web/library.webp" aria-hidden="true"><source src="assets/web/library-loop.mp4" type="video/mp4"></video>
+    <img id="poster" src="assets/web/library.webp" loading="lazy" decoding="async" alt="고풍스러운 달빛 도서관, 온라인 명작도서관 — 시간을 넘어, 이야기 속으로." hidden>
+  </div>
+  <div class="hero-english-title" aria-hidden="true"><span>Online</span><strong>Classic Library</strong><div class="hero-title-rule">❦</div><p>Across time, into stories.</p></div>
+  <div class="language-switch" role="group" aria-label="언어 선택 / Language">
+    <button type="button" data-lang="ko" aria-pressed="true" lang="ko">한국어</button>
+    <button type="button" data-lang="en" aria-pressed="false" lang="en">English</button>
+  </div>
+  <div class="hero-action"><a class="gold-button" href="#shelf">서재 둘러보기</a><p id="sound-hint">음악과 함께 도서관의 밤을 느껴보세요.</p></div>
+  <button type="button" class="motion-toggle" id="motion" aria-pressed="false" aria-label="배경 영상 일시 정지"><span aria-hidden="true">Ⅱ</span></button>
+</section>
+<audio id="ambience" src="assets/library-music.m4a" loop preload="none"></audio>
+<section class="shelf" id="shelf">
+  <div class="section-head"><div><p class="eyebrow">THE CLASSIC LIBRARY</p><h1>명작 서재</h1><p>시대를 넘어 사랑받아 온 이야기들을 한 권씩 만나보세요.</p></div></div>
+  <div class="filter-row" role="group" aria-label="작품 분류">
+    <button class="filter active" data-filter="all" aria-pressed="true">모든 작품</button><button class="filter" data-filter="human" aria-pressed="false">인간과 사회</button><button class="filter" data-filter="growth" aria-pressed="false">우정과 성장</button><button class="filter" data-filter="love" aria-pressed="false">사랑과 관계</button>
+  </div>
+  <div class="books" id="books"></div>
+</section>
+<section class="about" id="about"><div class="about-rule" aria-hidden="true">✧</div><h2>시간을 넘어, 이야기 속으로.</h2><p>온라인 명작도서관은 오래된 이야기가 오늘의 마음에 닿는 공간입니다. 한 권의 책 앞에 잠시 머물며, 문학이 전하는 여운을 함께 느껴보세요.</p><a href="#top" class="text-link">도서관 입구로</a></section>
+</main>
+<footer><span>온라인 명작도서관</span><span>세계 문학과 함께하는 시간</span></footer>
+<dialog id="detail" class="story-dialog" aria-labelledby="detail-title">
+  <div class="reader-toolbar"><button id="back" class="reader-tool" type="button">‹ 명작 서재</button><span>온라인 명작도서관</span><button id="close" class="reader-close" type="button" aria-label="감상실 닫기">×</button></div>
+  <section id="opening" class="popup-opening">
+    <div class="popup-frame"><video id="popup-video" controls playsinline preload="metadata"></video></div>
+    <div class="popup-info"><p class="eyebrow">팝업북 감상</p><h2 id="detail-title"></h2><p id="opening-author" class="author"></p><p id="opening-copy"></p><button id="skip-opening" class="gold-button" type="button">본문 펼치기</button><p id="opening-status" class="opening-hint">팝업북이 끝나면 책이 펼쳐집니다.</p></div>
+  </section>
+  <section id="reader" class="reader" hidden>
+    <div class="reading-tools"><button id="replay-opening" class="reader-tool" type="button">팝업북 다시 보기</button><button id="reader-sfx" class="reader-tool" type="button" aria-pressed="true">책장 소리 끄기</button><button id="reader-music" class="reader-tool" type="button" aria-pressed="false">음악 끄기</button></div>
+    <div class="book-navigation">
+      <button id="prev-chapter" class="page-arrow page-arrow-prev" type="button" aria-label="이전 장" title="이전 장" disabled><span aria-hidden="true">‹</span></button>
+      <div class="book-spread">
+      <aside class="left-leaf"><div class="chapter-book"><img id="reader-cover" alt=""><div><h2 id="reader-title"></h2><p id="reader-author"></p><p class="chapter-note">줄거리 중심으로 재구성한 목차</p></div></div><label class="mobile-chapter-picker"><span id="mobile-chapter-label">목차</span><select id="mobile-chapter" aria-labelledby="mobile-chapter-label"></select></label><nav id="chapter-list" aria-label="줄거리 목차"></nav></aside>
+      <article id="story-page" class="right-leaf"><div class="page-ornament" aria-hidden="true">✧</div><p id="chapter-kicker"></p><h3 id="chapter-title" tabindex="-1"></h3><img class="chapter-illustration" alt="" hidden><p id="chapter-summary"></p><div class="chapter-end" aria-hidden="true">❧</div><div class="page-number" id="page-number" aria-live="polite"></div></article>
+    </div>
+      <button id="next-chapter" class="page-arrow page-arrow-next" type="button" aria-label="다음 장" title="다음 장"><span aria-hidden="true">›</span></button>
+    </div>
+  </section>
+</dialog>
+</body>
+</html>
