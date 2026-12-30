@@ -533,8 +533,8 @@ applyLanguage();
 
 // Visitor analytics: only live GitHub Pages traffic, not local previews.
 const visitorEndpoint="https://online-classic-library.goatcounter.com";
-const visitorPath="/online-classic-library/";
-const liveVisitorSite=location.protocol==="https:" && location.hostname==="geniuary.github.io" && location.pathname.startsWith(visitorPath);
+const visitorPath="/online-classic-library";
+const liveVisitorSite=location.protocol==="https:" && location.hostname==="geniuary.github.io" && (location.pathname===visitorPath||location.pathname.startsWith(visitorPath+"/"));
 const readBooksThisPage=new Set();
 const pendingBookEvents=new Map();
 function trackBookReading(book){
