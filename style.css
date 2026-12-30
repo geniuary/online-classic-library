@@ -253,3 +253,13 @@ html[lang=en] .language-switch button[lang=en]{font-family:"EB Garamond",Georgia
   .reading-tools .reader-tool{font-size:.68rem;padding-inline:4px}
   .reader-toolbar>span{font-size:.7rem}
 }
+
+/* Visitor counter */
+footer{align-items:center;gap:1rem}
+.visitor-stats{display:flex;align-items:center;justify-content:center;gap:1.6rem;color:var(--gold);text-align:center}
+.visitor-stat{display:grid;gap:4px;min-width:5.5rem}
+.visitor-stat+ .visitor-stat{border-left:1px solid var(--line);padding-left:1.6rem}
+.visitor-stat span{font-size:.78rem;color:var(--muted)}
+.visitor-stat strong{font:600 1.22rem Georgia,serif;letter-spacing:.04em;font-variant-numeric:tabular-nums}
+html[lang=en] .visitor-stat strong{font-family:"EB Garamond",Georgia,serif}
+@media(max-width:700px){footer{flex-direction:column;justify-content:center;text-align:center;gap:14px}.visitor-stats{order:1;gap:1rem}.visitor-stat+ .visitor-stat{padding-left:1rem}}

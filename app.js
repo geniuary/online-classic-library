@@ -336,6 +336,7 @@ function buildChapters(){
 }
 function openReader(){
   if(!activeBook||!openingActive)return;
+  trackBookReading(activeBook);
   openingActive=false;popup.muted=true;popup.pause();popup.removeAttribute("src");popup.load();opening.hidden=true;reader.hidden=false;dialog.setAttribute("aria-labelledby","reader-title");
   renderChapter();updateReaderMusic();
   if(musicWanted&&!document.hidden)startMusic();
@@ -488,8 +489,8 @@ const staticEnglish = {
  ".filter[data-filter='growth']":"Friendship & Growth", ".filter[data-filter='love']":"Love & Relationships",
  ".about h2":"Across time, into stories.",
  ".about p":"The Online Classic Library is a place where timeless stories touch our hearts today. Pause with a book and discover the lasting beauty of literature.",
- ".about .text-link":"Return to the entrance", "footer span:first-child":"Online Classic Library",
- "footer span:last-child":"Time spent with world literature", "#back":"‹ Bookshelf",
+ ".about .text-link":"Return to the entrance", "#footer-brand":"Online Classic Library",
+ "#footer-tagline":"Time spent with world literature", "#visits-today-label":"Today’s visits", "#visits-total-label":"Total visits", "#back":"‹ Bookshelf",
  ".reader-toolbar > span":"Online Classic Library", ".popup-info .eyebrow":"Pop-up Book",
  "#skip-opening":"Open the book", "#opening-status":"The book opens when the pop-up video ends.",
  "#replay-opening":"Replay pop-up", ".chapter-note":"Story retold in chapters", "#mobile-chapter-label":"Contents"
@@ -497,6 +498,7 @@ const staticEnglish = {
 const staticKorean=Object.fromEntries(Object.keys(staticEnglish).map(sel=>[sel,document.querySelector(sel).textContent]));
 const accessibleLabels=[
  [".brand","aria-label","Online Classic Library home"],
+ [".visitor-stats","aria-label","Visitor statistics"],
  [".topbar nav","aria-label","Main navigation"],
  [".hero","aria-label","Online Classic Library entrance"],
  ["#poster","alt","An enchanted moonlit library"],
@@ -528,3 +530,55 @@ document.querySelectorAll("[data-lang]").forEach(btn=>btn.addEventListener("clic
  applyLanguage();
 }));
 applyLanguage();
+
+// Visitor analytics: only live GitHub Pages traffic, not local previews.
+const visitorEndpoint="https://online-classic-library.goatcounter.com";
+const visitorPath="/online-classic-library/";
+const liveVisitorSite=location.protocol==="https:" && location.hostname==="geniuary.github.io" && location.pathname.startsWith(visitorPath);
+const readBooksThisPage=new Set();
+const pendingBookEvents=new Map();
+function trackBookReading(book){
+ if(!liveVisitorSite||!book)return;
+ const slug=book.image?.split("/").pop()?.replace(/\.[^.]+$/,"");
+ if(!slug||readBooksThisPage.has(slug))return;
+ readBooksThisPage.add(slug);
+ const event={path:"read-"+slug,title:"Read: "+slug,event:true};
+ if(window.goatcounter?.count)window.goatcounter.count(event);
+ else pendingBookEvents.set(slug,event);
+}
+function visitorDate(){
+ const parts=new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Seoul",year:"numeric",month:"2-digit",day:"2-digit"}).formatToParts(new Date());
+ const value=type=>parts.find(p=>p.type===type).value;
+ return value("year")+"-"+value("month")+"-"+value("day");
+}
+async function updateVisitorNumber(id,params){
+ const el=document.getElementById(id);
+ try{
+   const url=new URL(visitorEndpoint+"/counter/"+encodeURIComponent(visitorPath)+".json");
+   if(params)url.search=new URLSearchParams(params).toString();
+   const response=await fetch(url,{credentials:"omit",signal:AbortSignal.timeout(6000)});
+   if(!response.ok)throw new Error("Counter unavailable");
+   const data=await response.json();
+   if(typeof data.count!=="string"&&typeof data.count!=="number")throw new Error("Missing count");
+   el.textContent=String(data.count);
+ }catch{el.textContent="—"}
+}
+function refreshVisitorCounters(){
+ const today=visitorDate();
+ // Count only the landing-page visits; reading events are separate statistics.
+ updateVisitorNumber("visits-today",{start:today,end:today});
+ updateVisitorNumber("visits-total");
+}
+if(liveVisitorSite){
+ const analytics=document.createElement("script");
+ analytics.src="https://gc.zgo.at/count.js";
+ analytics.async=true;
+ analytics.dataset.goatcounter=visitorEndpoint+"/count";
+ analytics.dataset.goatcounterSettings=JSON.stringify({path:visitorPath,title:"Online Classic Library"});
+ analytics.onload=()=>{
+  for(const event of pendingBookEvents.values())window.goatcounter?.count?.(event);
+  pendingBookEvents.clear();
+ };
+ document.head.append(analytics);
+ refreshVisitorCounters();
+}
