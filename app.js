@@ -488,7 +488,7 @@ const staticEnglish = {
  ".filter[data-filter='all']":"All books", ".filter[data-filter='human']":"Society & Humanity",
  ".filter[data-filter='growth']":"Friendship & Growth", ".filter[data-filter='love']":"Love & Relationships",
  ".about h2":"Across time, into stories.",
- ".about p":"The Online Classic Library is a place where timeless stories touch our hearts today. Pause with a book and discover the lasting beauty of literature.",
+ ".about p":"The Online Classic Library is a free online library for exploring world literary classics. Discover pop-up book videos, illustrations and chapter-by-chapter retellings in Korean and English. Pause with a timeless story and experience the lasting beauty of literature.",
  ".about .text-link":"Return to the entrance", "#footer-brand":"Online Classic Library",
  "#footer-tagline":"Time spent with world literature", "#visits-today-label":"Today’s visits", "#visits-total-label":"Total visits", "#back":"‹ Bookshelf",
  ".reader-toolbar > span":"Online Classic Library", ".popup-info .eyebrow":"Pop-up Book",
@@ -515,8 +515,8 @@ const description=document.querySelector('meta[name="description"]');
 const koreanDescription=description.content;
 function applyLanguage(){
  document.documentElement.lang=language;
- document.title=tr(koreanTitle,"Online Classic Library — Across time, into stories.");
- description.content=tr(koreanDescription,"Discover classic literature in an enchanted moonlit library.");
+ document.title=tr(koreanTitle,"Online Classic Library | Explore World Literature for Free");
+ description.content=tr(koreanDescription,"Explore world literary classics for free in an online library of pop-up book videos, illustrations and chapter-by-chapter retellings in Korean and English.");
  for(const [sel,en] of Object.entries(staticEnglish)) document.querySelector(sel).textContent=tr(staticKorean[sel],en);
  for(const {sel,attr,ko,en} of accessibleLabels) document.querySelector(sel).setAttribute(attr,tr(ko,en));
  document.querySelectorAll("[data-lang]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.lang===language)));
